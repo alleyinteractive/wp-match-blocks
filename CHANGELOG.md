@@ -16,7 +16,7 @@ Nothing yet.
 - Subclasses of `Block_Validator` that declare `$messageTemplates` or `$messageVariables` must type them as `array`, and any `setValue()` override must declare a `void` return type.
 - Laminas Validator Extensions 3 changed several of its own validators, such as renaming the `compared` option of `Comparison` to `target`. Code that uses those validators directly alongside this package should follow [its upgrade notes](https://github.com/alleyinteractive/laminas-validator-extensions/blob/main/CHANGELOG.md#300).
 
-`match_blocks()` and the options accepted by this package's validators are unchanged, and `setOptions()` remains available on `Block_Validator`.
+`match_blocks()` and the options accepted by this package's validators are unchanged, and `setOptions()` remains available on `Block_Validator`. It applies `messages` and `translator` after construction, but `valueObscured`, `translatorEnabled` and `translatorTextDomain` can now only be passed to the constructor and throw an `InvalidArgumentException` from `setOptions()`.
 
 ## 4.4.0
 

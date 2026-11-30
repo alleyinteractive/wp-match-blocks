@@ -32,9 +32,19 @@ abstract class Block_Validator extends ExtendedAbstractValidator {
 	/**
 	 * Options handled by the Laminas constructor rather than by this validator.
 	 *
+	 * Laminas Validator 3 reads these only in its constructor. Afterward, `setOptions()` applies `messages` and
+	 * `translator` through Laminas' own setters and rejects the rest, which Laminas 3 can't change after construction.
+	 *
 	 * @var string[]
 	 */
 	private const LAMINAS_OPTIONS = [ 'messages', 'translator', 'translatorEnabled', 'translatorTextDomain', 'valueObscured' ];
+
+	/**
+	 * Laminas options that have no setter in Laminas Validator 3 and so can only be passed to the constructor.
+	 *
+	 * @var string[]
+	 */
+	private const CONSTRUCTOR_ONLY_OPTIONS = [ 'translatorEnabled', 'translatorTextDomain', 'valueObscured' ];
 
 	/**
 	 * Options for this validator.
@@ -69,6 +79,8 @@ abstract class Block_Validator extends ExtendedAbstractValidator {
 	/**
 	 * Sets one or multiple options, calling a matching `set*()` method for each option where one exists.
 	 *
+	 * @throws InvalidArgumentException If an option can only be passed to the constructor.
+	 *
 	 * @phpstan-param array<string, mixed>|Traversable<string, mixed> $options
 	 *
 	 * @param array|Traversable $options Options to set.
@@ -76,6 +88,18 @@ abstract class Block_Validator extends ExtendedAbstractValidator {
 	 */
 	public function setOptions( $options = [] ) {
 		foreach ( $options as $name => $option ) {
+			if ( \in_array( $name, self::CONSTRUCTOR_ONLY_OPTIONS, true ) ) {
+				throw new InvalidArgumentException( esc_html( "The '{$name}' option can only be passed to the constructor." ) );
+			}
+
+			if ( 'messages' === $name && \is_array( $option ) ) {
+				foreach ( $option as $key => $message ) {
+					$this->setMessage( (string) $message, (string) $key );
+				}
+
+				continue;
+			}
+
 			$setter = 'set' . ucfirst( $name );
 
 			if ( 'setOptions' !== $setter && method_exists( $this, $setter ) ) {
